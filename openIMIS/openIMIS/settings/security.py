@@ -101,6 +101,8 @@ RATELIMIT_RATE = os.getenv('RATELIMIT_RATE', '150/m')
 RATELIMIT_METHOD = os.getenv('RATELIMIT_METHOD', 'ALL')
 RATELIMIT_GROUP = os.getenv('RATELIMIT_GROUP', 'graphql')
 RATELIMIT_SKIP_TIMEOUT = os.getenv('RATELIMIT_SKIP_TIMEOUT', 'False')
+# META key django-ratelimit reads the client address from; unset keeps REMOTE_ADDR.
+RATELIMIT_IP_META_KEY = os.getenv('RATELIMIT_IP_META_KEY') or None
 
 
 # session cookie validity = 8 hours
