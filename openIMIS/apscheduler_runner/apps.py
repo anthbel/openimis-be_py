@@ -1,10 +1,7 @@
 import logging
 
-from apscheduler.schedulers.background import BackgroundScheduler
-# from apscheduler.executors.pool import ProcessPoolExecutor, ThreadPoolExecutor
 from django.conf import settings
 from django.apps import AppConfig
-from copy import deepcopy
 import importlib.util
 
 
@@ -20,13 +17,16 @@ class ApschedulerRunnerConfig(AppConfig):
 
     def setup_module_scheduled_tasks(self):
         if settings.SCHEDULER_AUTOSTART:
-            self._setup_scheduler_background_task()
+            self._add_module_tasks_to_core_scheduler()
 
-    def _setup_scheduler_background_task(self):
-        self.scheduler = BackgroundScheduler(deepcopy(settings.SCHEDULER_CONFIG))
+    def _add_module_tasks_to_core_scheduler(self):
+        """Hands each module's ``scheduled_tasks.schedule_tasks`` core's scheduler, which core starts with
+        SCHEDULER_AUTOSTART. A second scheduler on the same job store would run each stored job too."""
+        from core.scheduler import scheduler
+
+        self.scheduler = scheduler
         for app in settings.OPENIMIS_APPS:
             self.__add_module_tasks_to_scheduler(app)
-        self.scheduler.start()
 
     def __add_module_tasks_to_scheduler(self, app_):
         spec = importlib.util.find_spec(f"{app_}.scheduled_tasks")
